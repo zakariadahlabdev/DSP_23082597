@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Smart Vehicle Diagnostics Platform</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Smart Diagnostics</h2>
+      <p class="sidebar-sub">Expert-grade telemetry intelligence</p>
+
+      <div class="status-card">
+        <div class="status-label">System status</div>
+        <div id="systemStatus" class="status-good">Online</div>
+      </div>
+
+      <div class="status-card">
+        <div class="status-label">Source</div>
+        <div id="sessionSource">-</div>
+      </div>
+
+      <div class="status-card">
+        <div class="status-label">Mode</div>
+        <div id="sessionMode">-</div>
+      </div>
+
+      <div class="status-card">
+        <div class="status-label">Last timestamp</div>
+        <div id="lastTimestamp">-</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Vehicle Health Intelligence Console</h1>
+          <p>Live monitoring, expert diagnostics, session replay, alert workbench, and baseline comparison.</p>
+        </div>
+        <div class="topbar-actions">
+          <a class="download-btn" href="/api/session/latest/report.pdf">Download Diagnostic PDF</a>
+        </div>
+      </header>
+
+      <section class="cards">
+        <div class="metric-card">
+          <span>Speed</span>
+          <h3 id="speedValue">-</h3>
+          <small>kph</small>
+        </div>
+
+        <div class="metric-card">
+          <span>RPM</span>
+          <h3 id="rpmValue">-</h3>
+          <small>rev/min</small>
+        </div>
+
+        <div class="metric-card">
+          <span>Coolant</span>
+          <h3 id="coolantValue">-</h3>
+          <small>°C</small>
+        </div>
+
+        <div class="metric-card">
+          <span>Health Score</span>
+          <h3 id="healthScore">-</h3>
+          <small>/100</small>
+        </div>
+      </section>
+
+      <section class="workspace-tabs">
+        <button class="tab-btn active" data-tab="liveTab">Live Command Center</button>
+        <button class="tab-btn" data-tab="sessionsTab">Session Explorer</button>
+        <button class="tab-btn" data-tab="alertsTab">Alert Workbench</button>
+        <button class="tab-btn" data-tab="expertTab">Expert Console</button>
+      </section>
+
+      <section id="liveTab" class="tab-panel active">
+        <div class="panel-grid">
+          <div class="panel">
+            <h3>Live Diagnostics</h3>
+            <div id="healthBadge" class="diagnostic-badge healthy">Healthy</div>
+            <div class="stat-row"><span>Driving state</span><strong id="drivingState">-</strong></div>
+            <div class="stat-row"><span>Rule alerts</span><strong id="ruleAlertCount">0</strong></div>
+            <div class="stat-row"><span>ML anomaly</span><strong id="mlFlag">No</strong></div>
+            <div class="stat-row"><span>Overheat trend</span><strong id="trendFlag">No</strong></div>
+            <div class="stat-row"><span>Fault categories</span><strong id="faultCategories">-</strong></div>
+            <p id="insightSummary" class="insight-summary">No insight available yet.</p>
+            <p id="actionText" class="action-text">No action required.</p>
+          </div>
+
+          <div class="panel">
+            <h3>Current Session Summary</h3>
+            <div class="stat-row"><span>Samples</span><strong id="sampleCount">-</strong></div>
+            <div class="stat-row"><span>Average speed</span><strong id="avgSpeed">-</strong></div>
+            <div class="stat-row"><span>Maximum speed</span><strong id="maxSpeed">-</strong></div>
+            <div class="stat-row"><span>Average RPM</span><strong id="avgRpm">-</strong></div>
+            <div class="stat-row"><span>Maximum RPM</span><strong id="maxRpm">-</strong></div>
+            <div class="stat-row"><span>Average coolant</span><strong id="avgCoolant">-</strong></div>
+            <div class="stat-row"><span>Maximum coolant</span><strong id="maxCoolant">-</strong></div>
+          </div>
+
+          <div class="panel">
+            <h3>Speed Trend</h3>
+            <canvas id="speedChart"></canvas>
+          </div>
+
+          <div class="panel">
+            <h3>Coolant Trend</h3>
+            <canvas id="coolantChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section id="sessionsTab" class="tab-panel">
+        <div class="panel-grid">
+          <div class="panel">
+            <h3>Recent Sessions</h3>
+            <div id="recentSessions" class="state-list"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Selected Session Overview</h3>
+            <div class="stat-row"><span>Selected Session ID</span><strong id="selectedSessionId">-</strong></div>
+            <div class="stat-row"><span>Status</span><strong id="selectedStatus">-</strong></div>
+            <div class="stat-row"><span>Driving state</span><strong id="selectedDrivingState">-</strong></div>
+            <div class="stat-row"><span>Health score</span><strong id="selectedHealthScore">-</strong></div>
+            <div class="stat-row"><span>Fault categories</span><strong id="selectedFaultCategories">-</strong></div>
+            <p id="selectedRecommendation" class="action-text">Select a session to inspect it.</p>
+          </div>
+
+          <div class="panel">
+            <h3>Timeline Replay</h3>
+            <input type="range" id="replaySlider" min="0" max="0" value="0">
+            <div class="stat-row"><span>Replay timestamp</span><strong id="replayTimestamp">-</strong></div>
+            <div class="stat-row"><span>Replay speed</span><strong id="replaySpeed">-</strong></div>
+            <div class="stat-row"><span>Replay RPM</span><strong id="replayRpm">-</strong></div>
+            <div class="stat-row"><span>Replay coolant</span><strong id="replayCoolant">-</strong></div>
+          </div>
+
+          <div class="panel">
+            <h3>Baseline Comparison</h3>
+            <div class="stat-row"><span>Avg speed delta</span><strong id="baseSpeedDelta">-</strong></div>
+            <div class="stat-row"><span>Avg RPM delta</span><strong id="baseRpmDelta">-</strong></div>
+            <div class="stat-row"><span>Avg coolant delta</span><strong id="baseCoolantDelta">-</strong></div>
+            <div class="stat-row"><span>Alert count delta</span><strong id="baseAlertDelta">-</strong></div>
+            <div class="stat-row"><span>Health delta</span><strong id="baseHealthDelta">-</strong></div>
+            <p id="baselineMessage" class="insight-summary">No baseline comparison yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="alertsTab" class="tab-panel">
+        <div class="panel-grid">
+          <div class="panel">
+            <h3>Alert Filters</h3>
+            <div class="filter-grid">
+              <div>
+                <label for="severityFilter">Severity</label>
+                <select id="severityFilter">
+                  <option value="all">All</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                </select>
+              </div>
+              <div>
+                <label for="categoryFilter">Category</label>
+                <select id="categoryFilter">
+                  <option value="all">All</option>
+                  <option value="overheating">overheating</option>
+                  <option value="engine_stress">engine_stress</option>
+                  <option value="idle_stability">idle_stability</option>
+                  <option value="sensor_or_speed">sensor_or_speed</option>
+                </select>
+              </div>
+              <div class="filter-actions">
+                <button id="applyFiltersBtn" class="action-btn">Apply Filters</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Filtered Alerts</h3>
+            <div id="alertsList" class="alerts-list">
+              <div class="alert-empty">No alerts yet</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="expertTab" class="tab-panel">
+        <div class="panel-grid">
+          <div class="panel">
+            <h3>Driving State Distribution</h3>
+            <div id="stateDistribution" class="state-list"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Expert Console Output</h3>
+            <pre id="expertConsole" class="expert-console">Waiting for analysis...</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

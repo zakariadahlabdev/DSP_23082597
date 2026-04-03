@@ -1,0 +1,15 @@
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_FILE = os.path.join(BASE_DIR, "telemetry.db")
+
+API_KEY = "CHANGE_ME_12345"
+
+MAX_SPEED_KPH = 180
+MIN_RPM = 500
+MAX_RPM = 7000
+HIGH_COOLANT_C = 105
+
+DEFAULT_HISTORY_LIMIT = 60
+RECENT_ALERT_LIMIT = 12
+BASELINE_SESSION_COUNT = 5
